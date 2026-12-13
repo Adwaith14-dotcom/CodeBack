@@ -2,7 +2,8 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import  HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
@@ -60,3 +61,25 @@ def login(data: LoginData):
         )
 
         return {"access_token": token, "token_type": "bearer", "role": user.role}
+
+bearer = HTTPBearer()
+
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
+    try:
+        payload = jwt.decode(
+            credentials.credentials, SECRET_KEY, algorithms=["HS256"]
+        )
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    with Session(engine) as session:
+        user = session.get(User, int(payload["sub"]))
+
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    return user
+@router.get("/me")
+def me(user: User = Depends(get_current_user)):
+    return {"id": user.id, "name": user.name, "email": user.email, "role": user.role}
