@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AuthForm from './AuthForm.jsx'
+import Dashboard from './Dashboard.jsx'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -19,8 +20,9 @@ function App() {
 
       {user ? (
         <div>
-          <p>Welcome, {user.name}! You are logged in as a {user.role}.</p>
+          <p>Welcome, {user.name}!</p>
           <button onClick={() => setUser(null)}>Log out</button>
+          <Dashboard role={user.role} />
         </div>
       ) : (
         <AuthForm onLogin={handleLogin} />
