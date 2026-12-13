@@ -4,11 +4,13 @@ from sqlalchemy import text
 from auth import router as auth_router
 from database import engine
 from models import Base
+from questions import router as questions_router
 
 Base.metadata.create_all(engine)
 
 app = FastAPI()
 app.include_router(auth_router)
+app.include_router(questions_router)
 
 
 @app.get("/")
