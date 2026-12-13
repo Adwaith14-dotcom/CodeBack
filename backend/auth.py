@@ -80,6 +80,22 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)
         raise HTTPException(status_code=401, detail="User not found")
 
     return user
+
+
+def require_role(*roles):
+    def check_role(user: User = Depends(get_current_user)):
+        if user.role not in roles:
+            raise HTTPException(status_code=403, detail="You are not allowed to do this")
+        return user
+
+    return check_role
+
+
 @router.get("/me")
 def me(user: User = Depends(get_current_user)):
     return {"id": user.id, "name": user.name, "email": user.email, "role": user.role}
+
+
+@router.get("/teacher/check")
+def teacher_check(user: User = Depends(require_role("teacher", "admin"))):
+    return {"message": f"Hello {user.name}, you have teacher access"}
