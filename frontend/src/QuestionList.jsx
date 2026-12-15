@@ -29,7 +29,7 @@ function QuestionList({ token }) {
   }, [token])
 
   if (selected) {
-    return <CodeEditor question={selected} onBack={() => setSelected(null)} />
+        return <CodeEditor question={selected} token={token} onBack={() => setSelected(null)} />
   }
 
   return (
