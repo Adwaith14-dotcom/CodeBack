@@ -44,16 +44,16 @@ def submit(
     passed_all = len(results) > 0 and tests_passed == len(results)
 
     with Session(engine) as session:
-        session.add(
-            Submission(
-                user_id=user.id,
-                question_id=question_id,
-                code=data.code,
-                passed_all=passed_all,
-                tests_passed=tests_passed,
-                tests_total=len(results),
-            )
+        submission = Submission(
+            user_id=user.id,
+            question_id=question_id,
+            code=data.code,
+            passed_all=passed_all,
+            tests_passed=tests_passed,
+            tests_total=len(results),
         )
+        session.add(submission)
         session.commit()
+        submission_id = submission.id
 
-    return {"passed_all": passed_all, "results": results}
+    return {"submission_id": submission_id, "passed_all": passed_all, "results": results}
