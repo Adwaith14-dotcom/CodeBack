@@ -51,3 +51,20 @@ class Submission(Base):
     tests_passed: Mapped[int]
     tests_total: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+
+class Challenge(Base):
+    __tablename__ = "challenges"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id"))
+    submission_id: Mapped[int] = mapped_column(ForeignKey("submissions.id"))
+    broken_code: Mapped[str] = mapped_column(Text)
+    bug_line: Mapped[int]
+    bug_old: Mapped[str] = mapped_column(String(10))
+    bug_new: Mapped[str] = mapped_column(String(10))
+    time_limit_seconds: Mapped[int] = mapped_column(default=90)
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
