@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from auth import get_current_user
 from database import engine
-from models import Question, TestCase, User
+from models import Question, Submission, TestCase, User
 from runner import run_python
 
 router = APIRouter()
@@ -40,7 +40,20 @@ def submit(
         passed = outcome["status"] == "ok" and same_output(outcome["stdout"], case.expected_output)
         results.append({"test": number, "passed": passed, "status": outcome["status"]})
 
-    return {
-        "passed_all": all(item["passed"] for item in results),
-        "results": results,
-    }
+    tests_passed = sum(1 for item in results if item["passed"])
+    passed_all = len(results) > 0 and tests_passed == len(results)
+
+    with Session(engine) as session:
+        session.add(
+            Submission(
+                user_id=user.id,
+                question_id=question_id,
+                code=data.code,
+                passed_all=passed_all,
+                tests_passed=tests_passed,
+                tests_total=len(results),
+            )
+        )
+        session.commit()
+
+    return {"passed_all": passed_all, "results": results}
