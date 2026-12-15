@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import CodeEditor from './CodeEditor.jsx'
 
 function QuestionList({ token }) {
   const [questions, setQuestions] = useState([])
   const [message, setMessage] = useState('Loading...')
+  const [selected, setSelected] = useState(null)
 
   useEffect(() => {
     async function loadQuestions() {
@@ -26,6 +28,10 @@ function QuestionList({ token }) {
     loadQuestions()
   }, [token])
 
+  if (selected) {
+    return <CodeEditor question={selected} onBack={() => setSelected(null)} />
+  }
+
   return (
     <div>
       <h3>Questions</h3>
@@ -35,6 +41,7 @@ function QuestionList({ token }) {
         <div key={question.id}>
           <h4>{question.title}</h4>
           <p>{question.description}</p>
+          <button onClick={() => setSelected(question)}>Solve</button>
         </div>
       ))}
     </div>
