@@ -1,3 +1,5 @@
+import QuestionForm from './QuestionForm.jsx'
+
 function StudentDashboard() {
   return (
     <div>
@@ -7,11 +9,11 @@ function StudentDashboard() {
   )
 }
 
-function TeacherDashboard() {
+function TeacherDashboard({ token }) {
   return (
     <div>
       <h2>Teacher Dashboard</h2>
-      <p>Creating questions and viewing results will appear here.</p>
+      <QuestionForm token={token} />
     </div>
   )
 }
@@ -25,9 +27,9 @@ function AdminDashboard() {
   )
 }
 
-function Dashboard({ role }) {
+function Dashboard({ role, token }) {
   if (role === 'admin') return <AdminDashboard />
-  if (role === 'teacher') return <TeacherDashboard />
+  if (role === 'teacher') return <TeacherDashboard token={token} />
   return <StudentDashboard />
 }
 
