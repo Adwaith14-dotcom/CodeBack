@@ -1,10 +1,11 @@
 import QuestionForm from './QuestionForm.jsx'
+import QuestionList from './QuestionList.jsx'
 
-function StudentDashboard() {
+function StudentDashboard({ token }) {
   return (
     <div>
       <h2>Student Dashboard</h2>
-      <p>Coding questions and debug challenges will appear here.</p>
+      <QuestionList token={token} />
     </div>
   )
 }
@@ -30,7 +31,7 @@ function AdminDashboard() {
 function Dashboard({ role, token }) {
   if (role === 'admin') return <AdminDashboard />
   if (role === 'teacher') return <TeacherDashboard token={token} />
-  return <StudentDashboard />
+  return <StudentDashboard token={token} />
 }
 
 export default Dashboard
