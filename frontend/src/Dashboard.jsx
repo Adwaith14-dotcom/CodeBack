@@ -1,5 +1,6 @@
 import QuestionForm from './QuestionForm.jsx'
 import QuestionList from './QuestionList.jsx'
+import ResultsTable from './ResultsTable.jsx'
 
 function StudentDashboard({ token }) {
   return (
@@ -14,6 +15,7 @@ function TeacherDashboard({ token }) {
   return (
     <div>
       <h2>Teacher Dashboard</h2>
+      <ResultsTable token={token} />
       <QuestionForm token={token} />
     </div>
   )
