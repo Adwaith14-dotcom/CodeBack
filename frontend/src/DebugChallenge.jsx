@@ -8,6 +8,10 @@ function DebugChallenge({ challenge, token, onDone }) {
   const [message, setMessage] = useState('')
   const [results, setResults] = useState([])
   const [running, setRunning] = useState(false)
+  const [probeInput, setProbeInput] = useState('')
+  const [probeMessage, setProbeMessage] = useState('')
+  const [probeResult, setProbeResult] = useState(null)
+  const [probing, setProbing] = useState(false)
 
   useEffect(() => {
     if (status !== 'open') return
@@ -62,6 +66,42 @@ function DebugChallenge({ challenge, token, onDone }) {
     setRunning(false)
   }
 
+  async function handleProbe() {
+    setProbing(true)
+    setProbeMessage('Checking your input...')
+    setProbeResult(null)
+
+    try {
+      const response = await fetch(`/api/challenges/${challenge.id}/probe`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ input_data: probeInput }),
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setProbeResult(data)
+
+        if (data.exposes_bug) {
+          setProbeMessage('Yes! That input exposes the bug.')
+        } else if (data.message) {
+          setProbeMessage(data.message)
+        } else {
+          setProbeMessage('Not quite. The broken and fixed programs give the same answer for that input. Try another.')
+        }
+      } else {
+        setProbeMessage('Could not check that input.')
+      }
+    } catch {
+      setProbeMessage('Could not reach the server')
+    }
+
+    setProbing(false)
+  }
+
   return (
     <div>
       <h3>Debug challenge</h3>
@@ -102,6 +142,36 @@ function DebugChallenge({ challenge, token, onDone }) {
           Test {item.test}: {item.passed ? 'Passed' : 'Failed'}
         </p>
       ))}
+
+      {status === 'solved' && (
+        <div>
+          <h4>Find the failing input</h4>
+          <p>Type an input that would have shown the bug in the broken program.</p>
+
+          <textarea
+            rows="3"
+            placeholder="For example: 5 3"
+            value={probeInput}
+            onChange={(e) => setProbeInput(e.target.value)}
+          />
+
+          <p>
+            <button onClick={handleProbe} disabled={probing}>
+              {probing ? 'Checking...' : 'Check my input'}
+            </button>
+          </p>
+
+          <p>{probeMessage}</p>
+
+          {probeResult && probeResult.correct_output !== undefined && (
+            <p>
+              Fixed program printed: {probeResult.correct_output || '(nothing)'}
+              <br />
+              Broken program printed: {probeResult.buggy_output || '(nothing)'}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }
