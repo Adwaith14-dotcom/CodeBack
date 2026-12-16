@@ -122,3 +122,42 @@ def submit_fix(
         "results": results,
         "seconds_used": round(seconds_used),
     }
+
+class ProbeData(BaseModel):
+    input_data: str = Field(max_length=10000)
+
+
+@router.post("/challenges/{challenge_id}/probe")
+def probe(
+    challenge_id: int,
+    data: ProbeData,
+    user: User = Depends(get_current_user),
+):
+    with Session(engine) as session:
+        challenge = session.get(Challenge, challenge_id)
+        if not challenge or challenge.user_id != user.id:
+            raise HTTPException(status_code=404, detail="Challenge not found")
+
+        if challenge.status != "solved":
+            raise HTTPException(status_code=409, detail="Fix the bug first")
+
+        submission = session.get(Submission, challenge.submission_id)
+        original_code = submission.code
+        broken_code = challenge.broken_code
+
+    original = run_python(original_code, data.input_data)
+    broken = run_python(broken_code, data.input_data)
+
+    if original["status"] != "ok":
+        return {
+            "exposes_bug": False,
+            "message": "That input makes the correct program fail too. Try a normal input.",
+        }
+
+    exposes = broken["status"] != "ok" or not same_output(broken["stdout"], original["stdout"])
+
+    return {
+        "exposes_bug": exposes,
+        "correct_output": original["stdout"].strip(),
+        "buggy_output": broken["stdout"].strip(),
+    }
