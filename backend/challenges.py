@@ -1,4 +1,7 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -6,8 +9,16 @@ from auth import get_current_user
 from bugmaker import make_bug
 from database import engine
 from models import Challenge, Submission, TestCase, User
+from runner import run_python
+from submissions import same_output
 
 router = APIRouter()
+
+GRACE_SECONDS = 5
+
+
+class FixData(BaseModel):
+    code: str = Field(min_length=1, max_length=20000)
 
 
 @router.post("/submissions/{submission_id}/challenge", status_code=201)
@@ -56,3 +67,56 @@ def start_challenge(submission_id: int, user: User = Depends(get_current_user)):
             "time_limit_seconds": challenge.time_limit_seconds,
             "started_at": challenge.started_at.isoformat(),
         }
+
+
+@router.post("/challenges/{challenge_id}/fix")
+def submit_fix(
+    challenge_id: int,
+    data: FixData,
+    user: User = Depends(get_current_user),
+):
+    now = datetime.now(timezone.utc)
+
+    with Session(engine) as session:
+        challenge = session.get(Challenge, challenge_id)
+        if not challenge or challenge.user_id != user.id:
+            raise HTTPException(status_code=404, detail="Challenge not found")
+
+        if challenge.status != "open":
+            raise HTTPException(status_code=409, detail="This challenge is already finished")
+
+        seconds_used = (now - challenge.started_at).total_seconds()
+
+        if seconds_used > challenge.time_limit_seconds + GRACE_SECONDS:
+            challenge.status = "failed"
+            challenge.finished_at = now
+            session.commit()
+            return {"status": "failed", "reason": "time_up", "seconds_used": round(seconds_used)}
+
+        cases = session.scalars(
+            select(TestCase).where(TestCase.question_id == challenge.question_id).order_by(TestCase.id)
+        ).all()
+        test_cases = [(case.input_data, case.expected_output) for case in cases]
+
+    results = []
+    for number, (input_data, expected_output) in enumerate(test_cases, start=1):
+        outcome = run_python(data.code, input_data)
+        passed = outcome["status"] == "ok" and same_output(outcome["stdout"], expected_output)
+        results.append({"test": number, "passed": passed})
+
+    passed_all = len(results) > 0 and all(item["passed"] for item in results)
+
+    if passed_all:
+        with Session(engine) as session:
+            challenge = session.get(Challenge, challenge_id)
+            if challenge.status == "open":
+                challenge.status = "solved"
+                challenge.finished_at = datetime.now(timezone.utc)
+                session.commit()
+
+    return {
+        "status": "solved" if passed_all else "open",
+        "passed_all": passed_all,
+        "results": results,
+        "seconds_used": round(seconds_used),
+    }
