@@ -30,12 +30,14 @@ def start_challenge(submission_id: int, user: User = Depends(get_current_user)):
 
         if not submission.passed_all:
             raise HTTPException(status_code=400, detail="Only a passing submission can start a challenge")
-
         existing = session.scalar(
-            select(Challenge).where(Challenge.submission_id == submission_id)
+            select(Challenge).where(
+                Challenge.user_id == user.id,
+                Challenge.question_id == submission.question_id,
+            )
         )
         if existing:
-            raise HTTPException(status_code=409, detail="A challenge already exists for this submission")
+            raise HTTPException(status_code=409, detail="You already had a debug challenge for this question")
 
         cases = session.scalars(
             select(TestCase).where(TestCase.question_id == submission.question_id).order_by(TestCase.id)

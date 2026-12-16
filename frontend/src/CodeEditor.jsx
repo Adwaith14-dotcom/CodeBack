@@ -61,7 +61,7 @@ function CodeEditor({ question, token, onBack }) {
       } else if (response.status === 422) {
         setMessage('We could not plant a reliable bug in this solution. Try writing it a different way.')
       } else if (response.status === 409) {
-        setMessage('A challenge was already created for this submission.')
+        setMessage('You already had a debug challenge for this question.')
       } else {
         setMessage('Could not start the challenge.')
       }
