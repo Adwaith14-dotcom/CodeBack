@@ -4,7 +4,7 @@ from mutator import apply_mutation, find_mutations
 from runner import run_python
 from submissions import same_output
 
-MAX_ATTEMPTS = 5
+MAX_ATTEMPTS = 8
 
 
 def breaks_a_test(code, test_cases):
