@@ -15,7 +15,7 @@ GRACE_SECONDS = 5
 
 def challenge_summary(challenge):
     if challenge is None:
-        return {"challenge": "none", "challenge_seconds": None}
+        return {"challenge": "none", "challenge_seconds": None, "challenge_id": None}
 
     status = challenge.status
     if status == "open":
@@ -27,7 +27,7 @@ def challenge_summary(challenge):
     if challenge.finished_at is not None:
         seconds = round((challenge.finished_at - challenge.started_at).total_seconds())
 
-    return {"challenge": status, "challenge_seconds": seconds}
+    return {"challenge": status, "challenge_seconds": seconds, "challenge_id": challenge.id}
 
 
 @router.get("/teacher/results")

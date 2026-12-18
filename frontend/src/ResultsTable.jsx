@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 function ResultsTable({ token }) {
   const [rows, setRows] = useState([])
   const [message, setMessage] = useState('Loading...')
+  const [viva, setViva] = useState(null)
+  const [vivaMessage, setVivaMessage] = useState('')
 
   async function loadResults() {
     setMessage('Loading...')
@@ -21,6 +23,26 @@ function ResultsTable({ token }) {
       }
     } catch {
       setMessage('Could not reach the server')
+    }
+  }
+
+  async function loadViva(challengeId) {
+    setViva(null)
+    setVivaMessage('Preparing questions...')
+
+    try {
+      const response = await fetch(`/api/teacher/viva/${challengeId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      if (response.ok) {
+        setViva(await response.json())
+        setVivaMessage('')
+      } else {
+        setVivaMessage('Could not prepare questions.')
+      }
+    } catch {
+      setVivaMessage('Could not reach the server')
     }
   }
 
@@ -44,6 +66,7 @@ function ResultsTable({ token }) {
               <th>Passed</th>
               <th>Debug challenge</th>
               <th>Seconds</th>
+              <th>Viva</th>
             </tr>
           </thead>
           <tbody>
@@ -55,10 +78,35 @@ function ResultsTable({ token }) {
                 <td>{row.passed ? 'Yes' : 'No'}</td>
                 <td>{row.challenge}</td>
                 <td>{row.challenge_seconds ?? '-'}</td>
+                <td>
+                  {row.challenge_id ? (
+                    <button onClick={() => loadViva(row.challenge_id)}>
+                      Suggest viva questions
+                    </button>
+                  ) : (
+                    '-'
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+      )}
+
+      <p>{vivaMessage}</p>
+
+      {viva && (
+        <div>
+          <h4>
+            Viva questions for {viva.student}: {viva.question}
+          </h4>
+          <ol>
+            {viva.questions.map((text, index) => (
+              <li key={index}>{text}</li>
+            ))}
+          </ol>
+          <button onClick={() => setViva(null)}>Close</button>
+        </div>
       )}
     </div>
   )

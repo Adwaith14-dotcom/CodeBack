@@ -8,6 +8,7 @@ from models import Base
 from questions import router as questions_router
 from results import router as results_router
 from submissions import router as submissions_router
+from viva import router as viva_router
 
 Base.metadata.create_all(engine)
 
@@ -17,6 +18,7 @@ app.include_router(questions_router)
 app.include_router(submissions_router)
 app.include_router(challenges_router)
 app.include_router(results_router)
+app.include_router(viva_router)
 
 
 @app.get("/")
