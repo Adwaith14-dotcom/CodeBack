@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from auth import router as auth_router
 from challenges import router as challenges_router
+from daily import router as daily_router
 from database import engine
 from models import Base
 from playground import router as playground_router
@@ -23,6 +24,7 @@ app.include_router(results_router)
 app.include_router(viva_router)
 app.include_router(playground_router)
 app.include_router(programs_router)
+app.include_router(daily_router)
 
 
 @app.get("/")
