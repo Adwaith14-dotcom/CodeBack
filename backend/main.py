@@ -8,6 +8,7 @@ from database import engine
 from models import Base
 from playground import router as playground_router
 from programs import router as programs_router
+from progress import router as progress_router
 from questions import router as questions_router
 from results import router as results_router
 from submissions import router as submissions_router
@@ -25,6 +26,7 @@ app.include_router(viva_router)
 app.include_router(playground_router)
 app.include_router(programs_router)
 app.include_router(daily_router)
+app.include_router(progress_router)
 
 
 @app.get("/")
