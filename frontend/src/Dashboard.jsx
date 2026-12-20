@@ -1,12 +1,26 @@
+import { useState } from 'react'
+import Playground from './Playground.jsx'
 import QuestionForm from './QuestionForm.jsx'
 import QuestionList from './QuestionList.jsx'
 import ResultsTable from './ResultsTable.jsx'
 
 function StudentDashboard({ token }) {
+  const [tab, setTab] = useState('questions')
+
   return (
     <div>
       <h2>Student Dashboard</h2>
-      <QuestionList token={token} />
+
+      <p>
+        <button onClick={() => setTab('questions')} disabled={tab === 'questions'}>
+          Questions
+        </button>
+        <button onClick={() => setTab('playground')} disabled={tab === 'playground'}>
+          Playground
+        </button>
+      </p>
+
+      {tab === 'questions' ? <QuestionList token={token} /> : <Playground token={token} />}
     </div>
   )
 }
