@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Editor from '@monaco-editor/react'
 
 const starterCode = 'name = input()\nprint("Hello, " + name)\n'
@@ -10,6 +10,29 @@ function Playground({ token }) {
   const [errors, setErrors] = useState('')
   const [message, setMessage] = useState('')
   const [running, setRunning] = useState(false)
+  const [programs, setPrograms] = useState([])
+  const [title, setTitle] = useState('')
+  const [saveMessage, setSaveMessage] = useState('')
+
+  async function loadPrograms() {
+    try {
+      const response = await fetch('/api/programs', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      if (response.ok) {
+        setPrograms(await response.json())
+      } else {
+        setSaveMessage('Could not load your saved programs.')
+      }
+    } catch {
+      setSaveMessage('Could not reach the server')
+    }
+  }
+
+  useEffect(() => {
+    loadPrograms()
+  }, [token])
 
   async function handleRun() {
     setRunning(true)
@@ -40,6 +63,55 @@ function Playground({ token }) {
     }
 
     setRunning(false)
+  }
+
+  async function handleSave() {
+    if (title.trim() === '') {
+      setSaveMessage('Give your program a name first.')
+      return
+    }
+
+    try {
+      const response = await fetch('/api/programs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ title: title.trim(), code }),
+      })
+
+      if (response.ok) {
+        setTitle('')
+        setSaveMessage('Saved.')
+        loadPrograms()
+      } else if (response.status === 409) {
+        setSaveMessage('You have reached the limit of saved programs. Delete one first.')
+      } else {
+        setSaveMessage('Could not save your program.')
+      }
+    } catch {
+      setSaveMessage('Could not reach the server')
+    }
+  }
+
+  async function handleDelete(programId) {
+    if (!window.confirm('Delete this program?')) return
+
+    try {
+      const response = await fetch(`/api/programs/${programId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+      if (response.ok) {
+        loadPrograms()
+      } else {
+        setSaveMessage('Could not delete that program.')
+      }
+    } catch {
+      setSaveMessage('Could not reach the server')
+    }
   }
 
   return (
@@ -79,6 +151,30 @@ function Playground({ token }) {
           <h4>Errors</h4>
           <pre>{errors}</pre>
         </div>
+      )}
+
+      <h4>Save this program</h4>
+      <input
+        placeholder="Program name"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <button onClick={handleSave}>Save</button>
+      <p>{saveMessage}</p>
+
+      <h4>My programs</h4>
+      {programs.length === 0 ? (
+        <p>Nothing saved yet.</p>
+      ) : (
+        <ul>
+          {programs.map((program) => (
+            <li key={program.id}>
+              {program.title}{' '}
+              <button onClick={() => setCode(program.code)}>Open</button>{' '}
+              <button onClick={() => handleDelete(program.id)}>Delete</button>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )
