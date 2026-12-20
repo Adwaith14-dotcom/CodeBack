@@ -5,6 +5,7 @@ from auth import router as auth_router
 from challenges import router as challenges_router
 from database import engine
 from models import Base
+from playground import router as playground_router
 from questions import router as questions_router
 from results import router as results_router
 from submissions import router as submissions_router
@@ -19,6 +20,7 @@ app.include_router(submissions_router)
 app.include_router(challenges_router)
 app.include_router(results_router)
 app.include_router(viva_router)
+app.include_router(playground_router)
 
 
 @app.get("/")
