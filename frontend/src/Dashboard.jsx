@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DailyChallenge from './DailyChallenge.jsx'
 import Playground from './Playground.jsx'
 import QuestionForm from './QuestionForm.jsx'
 import QuestionList from './QuestionList.jsx'
@@ -15,12 +16,17 @@ function StudentDashboard({ token }) {
         <button onClick={() => setTab('questions')} disabled={tab === 'questions'}>
           Questions
         </button>
+        <button onClick={() => setTab('daily')} disabled={tab === 'daily'}>
+          Daily challenge
+        </button>
         <button onClick={() => setTab('playground')} disabled={tab === 'playground'}>
           Playground
         </button>
       </p>
 
-      {tab === 'questions' ? <QuestionList token={token} /> : <Playground token={token} />}
+      {tab === 'questions' && <QuestionList token={token} />}
+      {tab === 'daily' && <DailyChallenge token={token} />}
+      {tab === 'playground' && <Playground token={token} />}
     </div>
   )
 }
