@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends
+﻿from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from auth import get_current_user
+from ratelimit import limit_runs
 from models import User
 from runner import run_python
 
@@ -14,5 +14,5 @@ class PlaygroundData(BaseModel):
 
 
 @router.post("/playground/run")
-def playground_run(data: PlaygroundData, user: User = Depends(get_current_user)):
+def playground_run(data: PlaygroundData, user: User = Depends(limit_runs)):
     return run_python(data.code, data.input_data)

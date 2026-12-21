@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from auth import get_current_user
+from ratelimit import limit_runs
 from bugmaker import make_bug
 from database import engine
 from models import Challenge, Submission, TestCase, User
@@ -22,7 +22,7 @@ class FixData(BaseModel):
 
 
 @router.post("/submissions/{submission_id}/challenge", status_code=201)
-def start_challenge(submission_id: int, user: User = Depends(get_current_user)):
+def start_challenge(submission_id: int, user: User = Depends(limit_runs)):
     with Session(engine) as session:
         submission = session.get(Submission, submission_id)
         if not submission or submission.user_id != user.id:
@@ -75,7 +75,7 @@ def start_challenge(submission_id: int, user: User = Depends(get_current_user)):
 def submit_fix(
     challenge_id: int,
     data: FixData,
-    user: User = Depends(get_current_user),
+    user: User = Depends(limit_runs),
 ):
     now = datetime.now(timezone.utc)
 
@@ -131,7 +131,7 @@ class ProbeData(BaseModel):
 def probe(
     challenge_id: int,
     data: ProbeData,
-    user: User = Depends(get_current_user),
+    user: User = Depends(limit_runs),
 ):
     with Session(engine) as session:
         challenge = session.get(Challenge, challenge_id)

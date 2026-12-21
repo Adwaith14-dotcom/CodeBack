@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+﻿from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from auth import get_current_user
+from ratelimit import limit_runs
 from database import engine
 from models import Question, Submission, TestCase, User
 from runner import run_python
@@ -23,7 +23,7 @@ def same_output(actual: str, expected: str) -> bool:
 def submit(
     question_id: int,
     data: SubmissionData,
-    user: User = Depends(get_current_user),
+    user: User = Depends(limit_runs),
 ):
     with Session(engine) as session:
         question = session.get(Question, question_id)
