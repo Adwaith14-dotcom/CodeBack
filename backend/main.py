@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from admin import router as admin_router
 from auth import router as auth_router
 from challenges import router as challenges_router
 from daily import router as daily_router
@@ -27,6 +28,7 @@ app.include_router(playground_router)
 app.include_router(programs_router)
 app.include_router(daily_router)
 app.include_router(progress_router)
+app.include_router(admin_router)
 
 
 @app.get("/")
